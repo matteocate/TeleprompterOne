@@ -13,12 +13,18 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
+        if: runner.os != 'Linux'
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt pyinstaller
       - name: Compila e impacchetta
         shell: bash
         run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            # Python di sistema (compilato per x86-64 generico): gira anche su CPU datate
+            python3 -m venv .venv
+            source .venv/bin/activate
+          fi
+          pip install -r requirements.txt pyinstaller
           mkdir out
           cp colors.json esempio.txt out/
           if [ "$RUNNER_OS" = "macOS" ]; then
