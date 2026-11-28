@@ -1,0 +1,53 @@
+name: Build
+on:
+  push:
+    tags: ["v*"]      # release automatica quando crei un tag tipo v0.1
+  workflow_dispatch:   # avvio manuale dal tab Actions
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Compila e impacchetta
+        shell: bash
+        run: |
+          mkdir out
+          cp colors.json esempio.txt out/
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            pyinstaller --windowed --name TeleprompterOne main.py
+            cp -r dist/TeleprompterOne.app out/
+          else
+            pyinstaller --onefile --windowed --name TeleprompterOne main.py
+            cp dist/TeleprompterOne* out/
+          fi
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a TeleprompterOne-$RUNNER_OS.zip ./out/*
+          else
+            tar -czf TeleprompterOne-$RUNNER_OS.tar.gz -C out .
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TeleprompterOne-${{ runner.os }}
+          path: TeleprompterOne-${{ runner.os }}.*
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/TeleprompterOne-*

@@ -1,0 +1,11 @@
+[MARCO]
+Ciao, come stai?
+
+[ANNA]
+Bene, /+ davvero bene +\ grazie.
+E tu? /* Entra dalla porta a sinistra *\
+
+
+[MARCO]
+Meno male.
+Pensavo /+ peggio +\.
